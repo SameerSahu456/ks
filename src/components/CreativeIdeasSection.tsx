@@ -8,7 +8,7 @@ const RECIPIENT_EMAIL = 'sahusameer180@gmail.com';
 // FormSubmit relays the message to the inbox above, so no email app is needed.
 const SEND_ENDPOINT = `https://formsubmit.co/ajax/${RECIPIENT_EMAIL}`;
 
-type SendStatus = 'idle' | 'sending' | 'sent' | 'error';
+type SendStatus = 'idle' | 'sending' | 'sent' | 'needs-activation' | 'error';
 
 interface CreativeIdeasSectionProps {
   bucketList: BucketItem[];
@@ -64,7 +64,12 @@ export function CreativeIdeasSection({
           From: 'Kaveri',
         }),
       });
-      const result = (await response.json().catch(() => null)) as { success?: string | boolean } | null;
+      const result = (await response.json().catch(() => null)) as { success?: string | boolean; message?: string } | null;
+      if (result && /activat/i.test(result.message ?? '')) {
+        // First use only: the inbox owner must click the activation link once.
+        setSendStatus('needs-activation');
+        return;
+      }
       if (!response.ok || !result || String(result.success) !== 'true') {
         throw new Error('Send failed');
       }
@@ -263,6 +268,17 @@ export function CreativeIdeasSection({
                   >
                     <Check className="w-4 h-4 text-[#5E1D2A]" strokeWidth={1.8} />
                     Sent to Sameer. Your note and picks are in his inbox.
+                  </div>
+                )}
+
+                {sendStatus === 'needs-activation' && (
+                  <div
+                    role="alert"
+                    className="mt-5 p-4 rounded-xl bg-[#F2F0EC]/80 border border-[#141413]/12 text-[13px] leading-[1.6] text-[#141413] animate-chapter-enter"
+                  >
+                    One-time setup: an &ldquo;Activate Form&rdquo; email was just sent to Sameer&rsquo;s
+                    inbox. Once he clicks the link in it, press Submit again &mdash; your note and
+                    picks are still here.
                   </div>
                 )}
 
