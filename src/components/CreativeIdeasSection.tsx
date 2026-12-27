@@ -4,11 +4,12 @@ import { BucketItem, TimeCapsule } from '../types/keepsake';
 import { ResilientImage } from './ResilientImage';
 import { ScrollReveal } from './ScrollReveal';
 
-const RECIPIENT_EMAIL = 'sahusameer180@gmail.com';
-// FormSubmit relays the message to the inbox above, so no email app is needed.
-const SEND_ENDPOINT = `https://formsubmit.co/ajax/${RECIPIENT_EMAIL}`;
+// Web3Forms delivers each submission to the inbox its access key was created for
+// (sahusameer180@gmail.com), so no email app is needed.
+const SEND_ENDPOINT = 'https://api.web3forms.com/submit';
+const WEB3FORMS_ACCESS_KEY = '13c75059-6803-409e-aadf-73a23f6b8553';
 
-type SendStatus = 'idle' | 'sent' | 'needs-activation' | 'error';
+type SendStatus = 'idle' | 'sent' | 'error';
 
 interface CreativeIdeasSectionProps {
   bucketList: BucketItem[];
@@ -60,32 +61,28 @@ export function CreativeIdeasSection({
       setSendStatus(status);
     };
 
+    // Sent as plain form data so the browser needs no CORS preflight.
+    const form = new FormData();
+    form.append('access_key', WEB3FORMS_ACCESS_KEY);
+    form.append('subject', subject);
+    form.append('from_name', 'Kaveri');
+    form.append('Note', message || '(no note written)');
+    form.append(
+      'Selected places',
+      picked.length ? picked.map((item) => item.title).join(', ') : '(none selected)'
+    );
+
     fetch(SEND_ENDPOINT, {
       method: 'POST',
       keepalive: true,
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({
-        _subject: subject,
-        _template: 'box',
-        _captcha: 'false',
-        Note: message || '(no note written)',
-        'Selected places': picked.length
-          ? picked.map((item) => item.title).join(', ')
-          : '(none selected)',
-        From: 'Kaveri',
-      }),
+      headers: { Accept: 'application/json' },
+      body: form,
     })
       .then(async (response) => {
         const result = (await response.json().catch(() => null)) as {
-          success?: string | boolean;
-          message?: string;
+          success?: boolean;
         } | null;
-        if (result && /activat/i.test(result.message ?? '')) {
-          // First use only: the inbox owner must click the activation link once.
-          restore('needs-activation');
-          return;
-        }
-        if (!response.ok || !result || String(result.success) !== 'true') {
+        if (!response.ok || !result || result.success !== true) {
           restore('error');
           return;
         }
@@ -279,17 +276,6 @@ export function CreativeIdeasSection({
                   >
                     <Check className="w-4 h-4 text-[#5E1D2A]" strokeWidth={1.8} />
                     Sent to Sameer. Your note and picks are on their way.
-                  </div>
-                )}
-
-                {sendStatus === 'needs-activation' && (
-                  <div
-                    role="alert"
-                    className="mt-5 p-4 rounded-xl bg-[#F2F0EC]/80 border border-[#141413]/12 text-[13px] leading-[1.6] text-[#141413] animate-chapter-enter"
-                  >
-                    One-time setup: an &ldquo;Activate Form&rdquo; email was just sent to Sameer&rsquo;s
-                    inbox. Once he clicks the link in it, press Submit again &mdash; your note and
-                    picks are still here.
                   </div>
                 )}
 
