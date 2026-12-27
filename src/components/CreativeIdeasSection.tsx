@@ -8,7 +8,7 @@ const RECIPIENT_EMAIL = 'sahusameer180@gmail.com';
 // FormSubmit relays the message to the inbox above, so no email app is needed.
 const SEND_ENDPOINT = `https://formsubmit.co/ajax/${RECIPIENT_EMAIL}`;
 
-type SendStatus = 'idle' | 'sending' | 'sent' | 'needs-activation' | 'error';
+type SendStatus = 'idle' | 'sent' | 'needs-activation' | 'error';
 
 interface CreativeIdeasSectionProps {
   bucketList: BucketItem[];
@@ -32,62 +32,73 @@ export function CreativeIdeasSection({
   const [pickedIds, setPickedIds] = useState<string[]>([]);
 
   const togglePick = (id: string) => {
-    if (sendStatus !== 'sending') setSendStatus('idle');
+    setSendStatus('idle');
     setPickedIds((prev) => (prev.includes(id) ? prev.filter((p) => p !== id) : [...prev, id]));
   };
 
   // One email carries both the written note and the selected places,
   // sent straight from the page as plain text.
-  const handleSendNote = async (e: FormEvent) => {
+  const handleSendNote = (e: FormEvent) => {
     e.preventDefault();
-    if (sendStatus === 'sending') return;
 
-    const picked = bucketList.filter((item) => pickedIds.includes(item.id));
+    const sentPickIds = pickedIds;
+    const picked = bucketList.filter((item) => sentPickIds.includes(item.id));
     const message = noteMessage.trim();
     if (!picked.length && !message) return;
 
     const subject = message ? 'A note from Kaveri' : 'Where I want to go with you';
 
-    setSendStatus('sending');
-    try {
-      const response = await fetch(SEND_ENDPOINT, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({
-          _subject: subject,
-          _template: 'box',
-          _captcha: 'false',
-          Note: message || '(no note written)',
-          'Selected places': picked.length
-            ? picked.map((item) => item.title).join(', ')
-            : '(none selected)',
-          From: 'Kaveri',
-        }),
-      });
-      const result = (await response.json().catch(() => null)) as { success?: string | boolean; message?: string } | null;
-      if (result && /activat/i.test(result.message ?? '')) {
-        // First use only: the inbox owner must click the activation link once.
-        setSendStatus('needs-activation');
-        return;
-      }
-      if (!response.ok || !result || String(result.success) !== 'true') {
-        throw new Error('Send failed');
-      }
+    // Confirm instantly; the email itself goes out in the background.
+    setNoteMessage('');
+    setPickedIds([]);
+    setSendStatus('sent');
 
-      if (message) {
-        onAddCapsule({
-          title: subject,
-          unlockDate: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
-          author: 'Kaveri',
-          message,
-        });
-      }
-      setNoteMessage('');
-      setPickedIds([]);
-      setSendStatus('sent');
-    } catch {
-      setSendStatus('error');
-    }
+    // If the background send fails, put everything back so nothing is lost.
+    const restore = (status: SendStatus) => {
+      setNoteMessage((current) => (current.trim() ? current : message));
+      setPickedIds((current) => (current.length ? current : sentPickIds));
+      setSendStatus(status);
+    };
+
+    fetch(SEND_ENDPOINT, {
+      method: 'POST',
+      keepalive: true,
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({
+        _subject: subject,
+        _template: 'box',
+        _captcha: 'false',
+        Note: message || '(no note written)',
+        'Selected places': picked.length
+          ? picked.map((item) => item.title).join(', ')
+          : '(none selected)',
+        From: 'Kaveri',
+      }),
+    })
+      .then(async (response) => {
+        const result = (await response.json().catch(() => null)) as {
+          success?: string | boolean;
+          message?: string;
+        } | null;
+        if (result && /activat/i.test(result.message ?? '')) {
+          // First use only: the inbox owner must click the activation link once.
+          restore('needs-activation');
+          return;
+        }
+        if (!response.ok || !result || String(result.success) !== 'true') {
+          restore('error');
+          return;
+        }
+        if (message) {
+          onAddCapsule({
+            title: subject,
+            unlockDate: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+            author: 'Kaveri',
+            message,
+          });
+        }
+      })
+      .catch(() => restore('error'));
   };
 
   return (
@@ -253,11 +264,11 @@ export function CreativeIdeasSection({
 
                   <button
                     type="submit"
-                    disabled={sendStatus === 'sending' || (pickedIds.length === 0 && !noteMessage.trim())}
+                    disabled={pickedIds.length === 0 && !noteMessage.trim()}
                     className="disabled:opacity-35 disabled:cursor-not-allowed w-full inline-flex items-center justify-center gap-2 py-3 text-[13px] font-medium text-[#FAF9F7] bg-[#141413] rounded-full hover:bg-[#5E1D2A] active:scale-[0.99] transition-all cursor-pointer"
                   >
                     <Send className="w-3.5 h-3.5" strokeWidth={1.7} />
-                    {sendStatus === 'sending' ? 'Sending…' : 'Submit to Sameer'}
+                    Submit to Sameer
                   </button>
                 </form>
 
