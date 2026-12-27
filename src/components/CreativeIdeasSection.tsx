@@ -278,7 +278,7 @@ export function CreativeIdeasSection({
                     className="mt-5 p-4 rounded-xl bg-[#F2F0EC]/80 border border-[#141413]/8 text-[13px] text-[#141413] flex items-center gap-2 animate-chapter-enter"
                   >
                     <Check className="w-4 h-4 text-[#5E1D2A]" strokeWidth={1.8} />
-                    Sent to Sameer. Your note and picks are in his inbox.
+                    Sent to Sameer. Your note and picks are on their way.
                   </div>
                 )}
 
