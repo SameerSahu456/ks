@@ -1,0 +1,6 @@
+{
+  "name": "Kaveri & Sameer",
+  "description": "A quiet, timeless digital keepsake celebrating Kaveri & Sameer — our story, photographs, sealed letters, and dreams ahead.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,292 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-sans: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  --color-porcelain: #FAF9F7;
+  --color-alabaster: #F2F0EC;
+  --color-stone-line: #E6E2DC;
+  --color-ink: #141413;
+  --color-ink-muted: #69655E;
+  --color-ink-soft: #8A857C;
+  --color-obsidian: #111110;
+  --color-obsidian-surface: #1A1918;
+  --color-obsidian-border: rgba(247, 245, 240, 0.12);
+  --color-ivory: #F7F5F0;
+  --color-ivory-muted: #ADA89F;
+  --color-wine: #5E1D2A;
+  --color-wine-hover: #4A1620;
+  --color-wine-soft: #7E2D3D;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--color-porcelain);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background-color: var(--color-porcelain);
+    color: var(--color-ink);
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background-color: rgba(94, 29, 42, 0.14);
+    color: #141413;
+  }
+}
+
+.font-editorial {
+  font-family: var(--font-serif);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+/* Luxury easing & micro-interaction curves */
+:root {
+  --ease-luxury: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes heroImageSettle {
+  0% {
+    opacity: 0;
+    transform: scale(1.045);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes heroFadeUp {
+  0% {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes gentleDrift {
+  0%, 100% {
+    transform: scale(1.01) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.035) translate3d(0, -4px, 0);
+  }
+}
+
+@keyframes chapterEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(12px) scale(0.992);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes letterUnfold {
+  0% {
+    opacity: 0;
+    transform: translateY(20px) scale(0.975);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes eqPulse {
+  0%, 100% {
+    transform: scaleY(0.28);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes spinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-hero-image {
+  animation: heroImageSettle 1.15s var(--ease-luxury) both;
+}
+
+.animate-hero-copy {
+  animation: heroFadeUp 0.9s var(--ease-luxury) both;
+}
+
+.animate-hero-copy-delay-1 {
+  animation: heroFadeUp 0.9s var(--ease-luxury) 0.1s both;
+}
+
+.animate-hero-copy-delay-2 {
+  animation: heroFadeUp 0.9s var(--ease-luxury) 0.2s both;
+}
+
+.animate-hero-copy-delay-3 {
+  animation: heroFadeUp 0.9s var(--ease-luxury) 0.3s both;
+}
+
+.animate-chapter-enter {
+  animation: chapterEnter 0.55s var(--ease-luxury) both;
+}
+
+.animate-letter-unfold {
+  animation: letterUnfold 0.6s var(--ease-luxury) both;
+}
+
+.animate-ambient-spin {
+  animation: spinSlow 24s linear infinite;
+}
+
+.animate-ambient-spin-paused {
+  animation: spinSlow 24s linear infinite;
+  animation-play-state: paused;
+}
+
+.eq-bar {
+  transform-origin: bottom;
+  animation: eqPulse 1.2s ease-in-out infinite;
+}
+
+.nav-link-underline {
+  position: relative;
+}
+
+.nav-link-underline::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 1px;
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.28s var(--ease-luxury);
+}
+
+.nav-link-underline:hover::after,
+.nav-link-underline:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+/* Story: slow crossfade with a gentle drift on the visible photograph */
+.story-slide {
+  opacity: 0;
+  transform: scale(1);
+  transition: opacity 2s cubic-bezier(0.4, 0, 0.2, 1), transform 0s linear 2s;
+  will-change: opacity, transform;
+}
+
+.story-slide.is-active {
+  opacity: 1;
+  transform: scale(1.06);
+  transition: opacity 2s cubic-bezier(0.4, 0, 0.2, 1), transform 9s cubic-bezier(0.2, 0.4, 0.3, 1);
+}
+
+@keyframes storyLine {
+  0% {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.story-line {
+  animation: storyLine 1.6s var(--ease-luxury) both;
+}
+
+@keyframes storyProgress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.story-progress {
+  animation: storyProgress linear both;
+}
+
+/* Future list: selectable destination cards */
+.dream-card {
+  box-shadow: 0 18px 44px -28px rgba(20, 20, 19, 0.35);
+  outline: 0 solid transparent;
+  transition: box-shadow 0.7s var(--ease-luxury);
+}
+
+.dream-card.is-picked {
+  box-shadow: 0 0 0 2px var(--color-porcelain), 0 0 0 4px var(--color-wine),
+    0 22px 48px -26px rgba(94, 29, 42, 0.55);
+}
+
+.dream-card-img {
+  transition: transform 1.6s var(--ease-luxury);
+}
+
+.dream-card:hover .dream-card-img,
+.dream-card.is-picked .dream-card-img {
+  transform: scale(1.05);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story-slide,
+  .story-slide.is-active {
+    transition: none !important;
+    transform: none !important;
+  }
+  .story-line,
+  .story-progress {
+    animation: none !important;
+  }
+  .dream-card,
+  .dream-card-img {
+    transition: none !important;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-hero-image,
+  .animate-hero-copy,
+  .animate-hero-copy-delay-1,
+  .animate-hero-copy-delay-2,
+  .animate-hero-copy-delay-3,
+  .animate-chapter-enter,
+  .animate-letter-unfold,
+  .animate-ambient-spin,
+  .eq-bar {
+    animation: none !important;
+    transition: none !important;
+  }
+}
